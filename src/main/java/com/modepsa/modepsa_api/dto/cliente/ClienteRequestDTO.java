@@ -28,7 +28,7 @@ public record ClienteRequestDTO(
                 @Size(max = 200, message = "La dirección no puede superar los 200 caracteres") String direccion,
 
                 Estado estado) {
-        @AssertTrue(message = "Para DNI se requieren nombres y apellidos; para RUC se requiere razón social.")
+        @AssertTrue(message = "Para DNI el número de documento es 8 dígitos; para RUC es 11 dígitos")
         public boolean isIdentidadClienteValida() {
                 if (tipoDocumento == null)
                         return true;
