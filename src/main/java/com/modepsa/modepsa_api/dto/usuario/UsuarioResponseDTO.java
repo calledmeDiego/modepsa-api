@@ -13,17 +13,15 @@ public record UsuarioResponseDTO(
         String celular,
         String dni,
         Estado estado,
-        Rol rol
-        // Long sucursalId,
-        // String sucursalNombre
+        Rol rol,
+        Long sucursalId,
+        String sucursalNombre
         ) {
     public static UsuarioResponseDTO fromEntity(Usuario usuario) {
         return new UsuarioResponseDTO(usuario.getId(), usuario.getNombres(), usuario.getApellidos(), usuario.getEdad(),
-                usuario.getCorreo(), usuario.getCelular(), usuario.getDni(), usuario.getEstado(), usuario.getRol()
-
-                
-                // usuario.getSucursal() == null ? null : usuario.getSucursal().getId(),
-                // usuario.getSucursal() == null ? null : usuario.getSucursal().getNombre()
+                usuario.getCorreo(), usuario.getCelular(), usuario.getDni(), usuario.getEstado(), usuario.getRol(),                
+                usuario.getSucursal() == null ? null : usuario.getSucursal().getId(),
+                usuario.getSucursal() == null ? null : usuario.getSucursal().getNombre()
                 );
     }
 }

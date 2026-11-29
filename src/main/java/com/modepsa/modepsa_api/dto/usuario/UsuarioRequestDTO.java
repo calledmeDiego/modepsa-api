@@ -44,5 +44,8 @@ public record UsuarioRequestDTO(
 
         @NotBlank(message = "La contraseña es obligatoria") @Size(min = 8, max = 20, message = "La contraseña debe tener entre 8 y 20 caracteres") 
         @Pattern(regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&#._-])[A-Za-z\\d@$!%*?&#._-]{8,20}$", message = "La contraseña debe incluir mayúscula, minúscula, número y carácter especial") 
-        String password) {
+        String password,
+
+        @NotNull(message = "La sucursal es obligatoria") Long sucursalId
+) {
 }

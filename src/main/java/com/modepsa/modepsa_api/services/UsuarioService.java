@@ -12,7 +12,9 @@ import com.modepsa.modepsa_api.dto.usuario.UsuarioRequestDTO;
 import com.modepsa.modepsa_api.dto.usuario.UsuarioResponseDTO;
 import com.modepsa.modepsa_api.models.Estado;
 import com.modepsa.modepsa_api.models.Rol;
+import com.modepsa.modepsa_api.models.Sucursal;
 import com.modepsa.modepsa_api.models.Usuario;
+import com.modepsa.modepsa_api.repository.SucursalRepository;
 import com.modepsa.modepsa_api.repository.UsuarioRepository;
 
 import org.springframework.transaction.annotation.Transactional;
@@ -21,10 +23,13 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 public class UsuarioService {
     private final UsuarioRepository usuarioRepositorio;
+    private final SucursalRepository sucursalRepository;
     private final PasswordEncoder passwordEncoder;
 
-    public UsuarioService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder) {
+    public UsuarioService(UsuarioRepository usuarioRepository, SucursalRepository sucursalRepository,
+            PasswordEncoder passwordEncoder) {
         this.usuarioRepositorio = usuarioRepository;
+        this.sucursalRepository = sucursalRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -43,24 +48,26 @@ public class UsuarioService {
         String correo = usuarioDatos.correo().trim();
         String dni = usuarioDatos.dni().trim();
         String celular = usuarioDatos.celular().trim();
-        if (usuarioRepositorio.existsByDniIgnoreCase(dni) || usuarioRepositorio.existsByCorreoIgnoreCase(correo) || usuarioRepositorio.existsByCelularIgnoreCase(celular)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya existe un usuario con ese DNI, corr  eo o celular.");
+        if (usuarioRepositorio.existsByDniIgnoreCase(dni) || usuarioRepositorio.existsByCorreoIgnoreCase(correo)
+                || usuarioRepositorio.existsByCelularIgnoreCase(celular)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Ya existe un usuario con ese DNI, corr  eo o celular.");
         }
         validarContrasenaNueva(usuarioDatos.password());
-        
+
         Usuario user = new Usuario();
 
         user.setPassword(passwordEncoder.encode(usuarioDatos.password()));
 
-
-        copiarDatos(usuarioDatos.nombres(), usuarioDatos.apellidos(), usuarioDatos.edad(), correo, usuarioDatos.celular(), dni,
-                usuarioDatos.estado(), usuarioDatos.rol(), user);
+        copiarDatos(usuarioDatos.nombres(), usuarioDatos.apellidos(), usuarioDatos.edad(), correo,
+                usuarioDatos.celular(), dni,
+                usuarioDatos.estado(), usuarioDatos.rol(), usuarioDatos.sucursalId(), user);
 
         return UsuarioResponseDTO.fromEntity(usuarioRepositorio.save(user));
     }
 
     public UsuarioResponseDTO actualizarUsuario(Long id, UsuarioActualizarRequestDTO usuarioDatos) {
-         Usuario usuario = buscarUsuario(id);
+        Usuario usuario = buscarUsuario(id);
         String correo = usuarioDatos.correo().trim();
         String dni = usuarioDatos.dni().trim();
         String celular = usuarioDatos.celular();
@@ -68,7 +75,8 @@ public class UsuarioService {
         if (usuarioRepositorio.existsByCorreoIgnoreCaseAndIdNot(correo, id)
                 || usuarioRepositorio.existsByDniIgnoreCaseAndIdNot(dni, id)
                 || (celular != null && usuarioRepositorio.existsByCelularIgnoreCaseAndIdNot(celular, id))) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya existe un usuario con ese DNI, correo o celular.");
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Ya existe un usuario con ese DNI, correo o celular.");
         }
 
         if (usuarioDatos.password() != null && !usuarioDatos.password().isBlank()) {
@@ -82,8 +90,9 @@ public class UsuarioService {
                 usuario.setPassword(passwordEncoder.encode(password));
             }
         }
-        copiarDatos(usuarioDatos.nombres(), usuarioDatos.apellidos(), usuarioDatos.edad(), correo, usuarioDatos.celular(), dni,
-                usuarioDatos.estado(), usuarioDatos.rol(), usuario);
+        copiarDatos(usuarioDatos.nombres(), usuarioDatos.apellidos(), usuarioDatos.edad(), correo,
+                usuarioDatos.celular(), dni,
+                usuarioDatos.estado(), usuarioDatos.rol(),usuarioDatos.sucursalId(), usuario);
 
         return UsuarioResponseDTO.fromEntity(usuarioRepositorio.save(usuario));
     }
@@ -104,16 +113,21 @@ public class UsuarioService {
         }
         if (parceHashBcrypt(password)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Envía una contraseña en texto de entrada; el servidor la protegerá con BCrypt.");
+                    "Ingrese una nueva contraseña en texto de entrada.");
         }
     }
 
-     private boolean parceHashBcrypt(String password) {
+    private boolean parceHashBcrypt(String password) {
         return password != null && password.matches("^\\$2[aby]\\$\\d{2}\\$[./A-Za-z0-9]{53}$");
     }
 
     private void copiarDatos(String nombres, String apellidos, Integer edad, String correo, String celular,
-            String dni, Estado estado, Rol rol, Usuario user) {
+            String dni, Estado estado, Rol rol, Long sucursalId, Usuario user) {
+
+        Sucursal sucursal = sucursalRepository.findById(sucursalId)
+                .filter(s -> s.getEstado() == Estado.ACTIVO)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "La sucursal no existe o está inactiva."));
         user.setNombres(nombres.trim());
         user.setApellidos(apellidos.trim());
         user.setCelular(celular.trim());
@@ -122,7 +136,7 @@ public class UsuarioService {
         user.setEdad(edad);
         user.setEstado(estado);
         user.setRol(rol);
+        user.setSucursal(sucursal);
     }
 
-    
 }

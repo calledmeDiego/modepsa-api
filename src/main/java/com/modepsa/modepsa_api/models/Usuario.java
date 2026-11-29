@@ -1,5 +1,7 @@
 package com.modepsa.modepsa_api.models;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.*;
 
 @Entity
@@ -38,6 +40,12 @@ public class Usuario {
 
     @Column(name = "password", unique = true, length = 100)
     private String password;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "sucursal_id")
+    @JsonIgnore
+    private Sucursal sucursal;
+
 
     public Usuario() {
     }
@@ -134,6 +142,14 @@ public class Usuario {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public Sucursal getSucursal() {
+        return sucursal;
+    }
+
+    public void setSucursal(Sucursal sucursal) {
+        this.sucursal = sucursal;
     }
 
 }
