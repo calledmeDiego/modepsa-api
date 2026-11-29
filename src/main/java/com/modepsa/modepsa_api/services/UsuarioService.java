@@ -3,64 +3,126 @@ package com.modepsa.modepsa_api.services;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.modepsa.modepsa_api.dto.UsuarioRequestDTO;
+import com.modepsa.modepsa_api.dto.usuario.UsuarioActualizarRequestDTO;
+import com.modepsa.modepsa_api.dto.usuario.UsuarioRequestDTO;
+import com.modepsa.modepsa_api.dto.usuario.UsuarioResponseDTO;
+import com.modepsa.modepsa_api.models.Estado;
+import com.modepsa.modepsa_api.models.Rol;
 import com.modepsa.modepsa_api.models.Usuario;
 import com.modepsa.modepsa_api.repository.UsuarioRepository;
 
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
-@Transactional 
+@Transactional
 public class UsuarioService {
     private final UsuarioRepository usuarioRepositorio;
+    private final PasswordEncoder passwordEncoder;
 
-    public UsuarioService(UsuarioRepository instancia) {
-        this.usuarioRepositorio = instancia;
+    public UsuarioService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder) {
+        this.usuarioRepositorio = usuarioRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
-    public List<Usuario> listarUsuarios() {
-        return usuarioRepositorio.findAll();
+    @Transactional(readOnly = true)
+    public List<UsuarioResponseDTO> listarUsuarios() {
+        return usuarioRepositorio.findAll().stream().map(UsuarioResponseDTO::fromEntity).toList();
     }
 
-    public Usuario obtenerUsuarioPorId(Long id) {
-        return usuarioRepositorio.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "El usuario no existe"));
+    @Transactional(readOnly = true)
+    public UsuarioResponseDTO obtenerUsuarioPorId(Long id) {
+        return UsuarioResponseDTO.fromEntity(buscarUsuario(id));
     }
 
-    public Usuario guardarUsuario(UsuarioRequestDTO usuarioDatos) {
-        if (usuarioRepositorio.existsByDniIgnoreCaseOrCorreoIgnoreCaseOrCelularIgnoreCase(usuarioDatos.dni().trim(), usuarioDatos.correo().trim(),usuarioDatos.celular().trim())) {
+    public UsuarioResponseDTO guardarUsuario(UsuarioRequestDTO usuarioDatos) {
+
+        String correo = usuarioDatos.correo().trim();
+        String dni = usuarioDatos.dni().trim();
+        String celular = usuarioDatos.celular().trim();
+        if (usuarioRepositorio.existsByDniIgnoreCase(dni) || usuarioRepositorio.existsByCorreoIgnoreCase(correo) || usuarioRepositorio.existsByCelularIgnoreCase(celular)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya existe un usuario con ese DNI, corr  eo o celular.");
         }
+        validarContrasenaNueva(usuarioDatos.password());
+        
         Usuario user = new Usuario();
-        copiarDatos(usuarioDatos, user);
 
-        return usuarioRepositorio.save(user);
+        user.setPassword(passwordEncoder.encode(usuarioDatos.password()));
+
+
+        copiarDatos(usuarioDatos.nombres(), usuarioDatos.apellidos(), usuarioDatos.edad(), correo, usuarioDatos.celular(), dni,
+                usuarioDatos.estado(), usuarioDatos.rol(), user);
+
+        return UsuarioResponseDTO.fromEntity(usuarioRepositorio.save(user));
     }
 
-    public Usuario actualizarUsuario(Long id, UsuarioRequestDTO usuarioDatos) {
-        Usuario usuarioObtenido = obtenerUsuarioPorId(id);
+    public UsuarioResponseDTO actualizarUsuario(Long id, UsuarioActualizarRequestDTO usuarioDatos) {
+         Usuario usuario = buscarUsuario(id);
+        String correo = usuarioDatos.correo().trim();
+        String dni = usuarioDatos.dni().trim();
+        String celular = usuarioDatos.celular();
 
-        copiarDatos(usuarioDatos, usuarioObtenido);
+        if (usuarioRepositorio.existsByCorreoIgnoreCaseAndIdNot(correo, id)
+                || usuarioRepositorio.existsByDniIgnoreCaseAndIdNot(dni, id)
+                || (celular != null && usuarioRepositorio.existsByCelularIgnoreCaseAndIdNot(celular, id))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya existe un usuario con ese DNI, correo o celular.");
+        }
 
-        return usuarioRepositorio.save(usuarioObtenido);
+        if (usuarioDatos.password() != null && !usuarioDatos.password().isBlank()) {
+            String password = usuarioDatos.password();
+            if (!password.equals(usuario.getPassword()) && parceHashBcrypt(password)) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "Escribe una contraseña nueva.");
+            }
+            if (!password.equals(usuario.getPassword())) {
+                validarContrasenaNueva(password);
+                usuario.setPassword(passwordEncoder.encode(password));
+            }
+        }
+        copiarDatos(usuarioDatos.nombres(), usuarioDatos.apellidos(), usuarioDatos.edad(), correo, usuarioDatos.celular(), dni,
+                usuarioDatos.estado(), usuarioDatos.rol(), usuario);
+
+        return UsuarioResponseDTO.fromEntity(usuarioRepositorio.save(usuario));
     }
 
     public void eliminarUsuario(Long id) {
-        Usuario user = obtenerUsuarioPorId(id);
-        usuarioRepositorio.deleteById(user.getId());
+        buscarUsuario(id).setEstado(Estado.INACTIVO);
     }
 
-    private void copiarDatos(UsuarioRequestDTO datos, Usuario user) {
-        user.setNombres(datos.nombres().trim());
-        user.setApellidos(datos.apellidos().trim());
-        user.setCelular(datos.celular().trim());
-        user.setCorreo(datos.correo().trim());
-        user.setDni(datos.dni().trim());
-        user.setEdad(datos.edad());
-        user.setEstado(datos.estado());
-        user.setRol(datos.rol());
+    private Usuario buscarUsuario(Long id) {
+        return usuarioRepositorio.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "El usuario no existe."));
     }
+
+    private void validarContrasenaNueva(String password) {
+        if (password.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 20) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "La contraseña debe ocupar como máximo 20 carácteres.");
+        }
+        if (parceHashBcrypt(password)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Envía una contraseña en texto de entrada; el servidor la protegerá con BCrypt.");
+        }
+    }
+
+     private boolean parceHashBcrypt(String password) {
+        return password != null && password.matches("^\\$2[aby]\\$\\d{2}\\$[./A-Za-z0-9]{53}$");
+    }
+
+    private void copiarDatos(String nombres, String apellidos, Integer edad, String correo, String celular,
+            String dni, Estado estado, Rol rol, Usuario user) {
+        user.setNombres(nombres.trim());
+        user.setApellidos(apellidos.trim());
+        user.setCelular(celular.trim());
+        user.setCorreo(correo.trim());
+        user.setDni(dni.trim());
+        user.setEdad(edad);
+        user.setEstado(estado);
+        user.setRol(rol);
+    }
+
+    
 }

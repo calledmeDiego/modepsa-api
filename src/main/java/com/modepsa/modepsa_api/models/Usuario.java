@@ -36,7 +36,7 @@ public class Usuario {
     @Column(name = "rol", nullable = false, length = 10)
     private Rol rol;
 
-    @Column(name = "password", unique = true, length = 20)
+    @Column(name = "password", unique = true, length = 100)
     private String password;
 
     public Usuario() {
@@ -130,6 +130,10 @@ public class Usuario {
 
     public String getPassword() {
         return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
     }
 
 }

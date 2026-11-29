@@ -7,7 +7,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import com.modepsa.modepsa_api.dto.UsuarioRequestDTO;
+import com.modepsa.modepsa_api.dto.usuario.UsuarioActualizarRequestDTO;
+import com.modepsa.modepsa_api.dto.usuario.UsuarioRequestDTO;
+import com.modepsa.modepsa_api.dto.usuario.UsuarioResponseDTO;
 import com.modepsa.modepsa_api.models.Usuario;
 import com.modepsa.modepsa_api.services.UsuarioService;
 
@@ -31,9 +33,10 @@ public class UsuarioController {
     @Operation(summary = "Listar usuarios", description = "Obtiene la lista de usuarios registrados.")
     @ApiResponse(responseCode = "200", description = "Lista obtenida correctamente")
     @GetMapping
-    public ResponseEntity<List<Usuario>> listarUsuarios() {
+    public ResponseEntity<List<UsuarioResponseDTO>> listarUsuarios() {
         return ResponseEntity.ok(usuarioService.listarUsuarios());
     }
+
 
     @Operation(summary = "Obtener usuario", description = "Consulta un usuario mediante su identificador.")
     @ApiResponses({
@@ -41,13 +44,14 @@ public class UsuarioController {
         @ApiResponse(responseCode = "404", description = "Usuario no encontrado")
     })
     @GetMapping("/{id}")
-    public ResponseEntity<Usuario> obtenerUsuarioPorId(@PathVariable Long id) {
-        Usuario user = usuarioService.obtenerUsuarioPorId(id);
+    public ResponseEntity<UsuarioResponseDTO> obtenerUsuarioPorId(@PathVariable Long id) {
+        UsuarioResponseDTO user = usuarioService.obtenerUsuarioPorId(id);
         if (user == null) {
             return  ResponseEntity.notFound().build();
         }
         return ResponseEntity.ok(user);
     }
+
 
     @Operation(summary = "Registrar usuario", description = "Registra un nuevo usuario en el sistema.")
     @ApiResponses({
@@ -55,9 +59,9 @@ public class UsuarioController {
         @ApiResponse(responseCode = "400", description = "Datos de solicitud inválidos")
     })
     @PostMapping
-    public ResponseEntity<Usuario> guardarUsuario(@Valid @RequestBody UsuarioRequestDTO usuario) {
-        Usuario nuevoUsuario = usuarioService.guardarUsuario(usuario);
-        URI ubicacion = URI.create("api/usuarios/" + nuevoUsuario.getId());
+    public ResponseEntity<UsuarioResponseDTO> guardarUsuario(@Valid @RequestBody UsuarioRequestDTO usuario) {
+        UsuarioResponseDTO nuevoUsuario = usuarioService.guardarUsuario(usuario);
+        URI ubicacion = URI.create("api/usuarios/" + nuevoUsuario.id());
         return ResponseEntity.created(ubicacion).body(nuevoUsuario);
     }
 
@@ -67,11 +71,11 @@ public class UsuarioController {
         @ApiResponse(responseCode = "404", description = "Usuario no encontrado")
     })
     @PutMapping("/{id}")
-    public ResponseEntity<Usuario> actualizarUsuario(
+    public ResponseEntity<UsuarioResponseDTO> actualizarUsuario(
             @PathVariable Long id,
-            @Valid @RequestBody UsuarioRequestDTO usuario) {
+            @Valid @RequestBody UsuarioActualizarRequestDTO usuario) {
 
-        Usuario usuarioActualizado = usuarioService.actualizarUsuario(id, usuario);
+        UsuarioResponseDTO usuarioActualizado = usuarioService.actualizarUsuario(id, usuario);
 
         if (usuarioActualizado == null) {
             return ResponseEntity.notFound().build();
@@ -86,7 +90,7 @@ public class UsuarioController {
         @ApiResponse(responseCode = "404", description = "Usuario no encontrado")
     })
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminarUsuario(@PathVariable("id") Long id) {
+    public ResponseEntity<Void> desactivarUsuario(@PathVariable("id") Long id) {
         usuarioService.eliminarUsuario(id);
         return ResponseEntity.noContent().build();
     }

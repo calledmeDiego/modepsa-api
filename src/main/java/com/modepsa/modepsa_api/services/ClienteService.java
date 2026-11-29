@@ -6,9 +6,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.modepsa.modepsa_api.dto.UsuarioRequestDTO;
 import com.modepsa.modepsa_api.dto.cliente.ClienteRequestDTO;
 import com.modepsa.modepsa_api.dto.cliente.ClienteResponseDTO;
+import com.modepsa.modepsa_api.dto.usuario.UsuarioRequestDTO;
 import com.modepsa.modepsa_api.models.Cliente;
 import com.modepsa.modepsa_api.models.Estado;
 import com.modepsa.modepsa_api.models.Usuario;

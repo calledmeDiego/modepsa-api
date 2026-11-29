@@ -11,9 +11,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestBody;
 
-import com.modepsa.modepsa_api.dto.UsuarioRequestDTO;
 import com.modepsa.modepsa_api.dto.cliente.ClienteRequestDTO;
 import com.modepsa.modepsa_api.dto.cliente.ClienteResponseDTO;
+import com.modepsa.modepsa_api.dto.usuario.UsuarioRequestDTO;
 import com.modepsa.modepsa_api.models.Usuario;
 import com.modepsa.modepsa_api.services.ClienteService;
 import com.modepsa.modepsa_api.services.UsuarioService;

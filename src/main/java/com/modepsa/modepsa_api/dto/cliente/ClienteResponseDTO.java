@@ -1,8 +1,7 @@
 package com.modepsa.modepsa_api.dto.cliente;
-
+import com.modepsa.modepsa_api.models.TipoDocumento;
 import com.modepsa.modepsa_api.models.Cliente;
 import com.modepsa.modepsa_api.models.Estado;
-import com.modepsa.modepsa_api.models.TipoDocumento;
 
 public record ClienteResponseDTO(
         Long id,
@@ -14,8 +13,8 @@ public record ClienteResponseDTO(
         String correo,
         String celular,
         String direccion,
-        Estado estado) {
-
+        Estado estado
+) {
     public static ClienteResponseDTO fromEntity(Cliente cliente) {
         return new ClienteResponseDTO(
                 cliente.getId(),
@@ -27,6 +26,7 @@ public record ClienteResponseDTO(
                 cliente.getCorreo(),
                 cliente.getCelular(),
                 cliente.getDireccion(),
-                cliente.getEstado());
+                cliente.getEstado()
+        );
     }
 }
