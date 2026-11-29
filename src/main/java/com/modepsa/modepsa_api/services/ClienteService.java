@@ -8,10 +8,8 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.modepsa.modepsa_api.dto.cliente.ClienteRequestDTO;
 import com.modepsa.modepsa_api.dto.cliente.ClienteResponseDTO;
-import com.modepsa.modepsa_api.dto.usuario.UsuarioRequestDTO;
 import com.modepsa.modepsa_api.models.Cliente;
 import com.modepsa.modepsa_api.models.Estado;
-import com.modepsa.modepsa_api.models.Usuario;
 import com.modepsa.modepsa_api.repository.ClienteRepository;
 
 import org.springframework.transaction.annotation.Transactional;
@@ -45,9 +43,26 @@ public class ClienteService {
 
         Cliente cliente = new Cliente();
         copiarDatos(dto, cliente);
+        cliente.setEstado(Estado.ACTIVO);
 
         Cliente guardado = clienteRepositorio.save(cliente);
         return ClienteResponseDTO.fromEntity(guardado);
+    }
+
+
+    public ClienteResponseDTO actualizarCliente(Long id, ClienteRequestDTO dto) {
+        Cliente cliente = findClienteOrThrow(id);
+        String numeroDocumento = dto.numeroDocumento().trim();
+        if (clienteRepositorio.existsByTipoDocumentoAndNumeroDocumentoAndIdNot(
+                dto.tipoDocumento(), numeroDocumento, id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya existe un cliente con ese número de documento.");
+        }
+        copiarDatos(dto, cliente);
+        return ClienteResponseDTO.fromEntity(cliente);
+    }
+
+    public void desactivarCliente(Long id) {
+        findClienteOrThrow(id).setEstado(Estado.INACTIVO);
     }
 
 

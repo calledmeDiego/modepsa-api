@@ -1,16 +1,24 @@
 package com.modepsa.modepsa_api.models;
 
+import java.util.ArrayList;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 @Entity
-@Table(name = "cliente")
+@Table(name = "cliente", uniqueConstraints = @UniqueConstraint(name = "uk_cliente_documento", columnNames = {
+        "tipo_documento", "numero_documento" }))
 public class Cliente {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -45,6 +53,10 @@ public class Cliente {
     @Column(name = "estado", nullable = false, length = 20)
     private Estado estado;
 
+    // @OneToMany(mappedBy = "cliente", fetch = FetchType.LAZY)
+    // @JsonIgnore
+    // private List<Venta> ventas = new ArrayList<>();
+
     public Cliente() {
         this.estado = Estado.ACTIVO;
     }
@@ -58,8 +70,7 @@ public class Cliente {
             String correo,
             String celular,
             String direccion,
-            Estado estado
-    ) {
+            Estado estado) {
         this.tipoDocumento = tipoDocumento;
         this.numeroDocumento = numeroDocumento;
         this.nombres = nombres;
