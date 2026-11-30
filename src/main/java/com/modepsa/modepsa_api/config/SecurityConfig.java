@@ -34,88 +34,95 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 
-@Configuration 
-@EnableMethodSecurity 
+@Configuration
+@EnableMethodSecurity
 public class SecurityConfig {
-    
-    // @Bean 
-    // SecurityFilterChain securityFilterChain(HttpSecurity http,
-    //         JwtAuthenticationConverter jwtAuthenticationConverter) throws Exception {
-    //     return http
-    //             .csrf(AbstractHttpConfigurer::disable)
-    //             .cors(Customizer.withDefaults())
-    //             .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
-    //             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-    //             .authorizeHttpRequests(authorize -> authorize
-    //                     .requestMatchers("/api/auth/login", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html",
-    //                             "/h2-console/**")
-    //                     .permitAll()
-    //                     .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-    //                     .anyRequest().authenticated())
-    //             .oauth2ResourceServer(resourceServer -> resourceServer.jwt(jwt ->
-    //                     jwt.jwtAuthenticationConverter(jwtAuthenticationConverter)))
-    //             .build();
-    // }
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-    return http
-            .csrf(AbstractHttpConfigurer::disable)
-            .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
-            .authorizeHttpRequests(authorize -> authorize
-                    .anyRequest().permitAll())
-            .build();
-}
+    SecurityFilterChain securityFilterChain(HttpSecurity http,
+            JwtAuthenticationConverter jwtAuthenticationConverter) throws Exception {
+        return http
+                .csrf(AbstractHttpConfigurer::disable)
+                .cors(Customizer.withDefaults())
+                .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(authorize -> authorize
+                        .requestMatchers("/api/auth/login", "/v3/api-docs/**", "/swagger-ui/**",
+                                "/swagger-ui.html",
+                                "/h2-console/**")
+                        .permitAll()
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        .anyRequest().authenticated())
+                .oauth2ResourceServer(resourceServer -> resourceServer
+                        .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter)))
+                .build();
+    }
+
+    // @Bean
+    // SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    // return http
+    // .csrf(AbstractHttpConfigurer::disable)
+    // .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
+    // .authorizeHttpRequests(authorize -> authorize
+    // .anyRequest().permitAll())
+    // .build();
+    // }
 
     @Bean
     PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
-    // @Bean
-    // AuthenticationManager authenticationManager(AuthenticationConfiguration configuration) throws Exception {
-    //     return configuration.getAuthenticationManager();
-    // }
+    // Para autenticar usuario/contraseña en el login
+    @Bean
+    AuthenticationManager authenticationManager(AuthenticationConfiguration configuration) throws Exception {
+        return configuration.getAuthenticationManager();
+    }
 
-    // @Bean
-    // JwtEncoder jwtEncoder(@Value("${modepsa.jwt.secret}") String secret) {
-    //     SecretKey key = secretKey(secret);
-    //     return new NimbusJwtEncoder(new ImmutableSecret<>(key));
-    // }
+    // Firma para hacer un login valido con jwt
+    @Bean
+    JwtEncoder jwtEncoder(@Value("${modepsa.jwt.secret}") String secret) {
+        SecretKey key = secretKey(secret);
+        return new NimbusJwtEncoder(new ImmutableSecret<>(key));
+    }
 
-    // @Bean
-    // JwtDecoder jwtDecoder(@Value("${modepsa.jwt.secret}") String secret) {
-    //     return NimbusJwtDecoder.withSecretKey(secretKey(secret)).macAlgorithm(MacAlgorithm.HS256).build();
-    // }
+    // Valida los tokens en cada request
+    @Bean
+    JwtDecoder jwtDecoder(@Value("${modepsa.jwt.secret}") String secret) {
+        return NimbusJwtDecoder.withSecretKey(secretKey(secret)).macAlgorithm(MacAlgorithm.HS256).build();
+    }
 
-    // @Bean
-    // JwtAuthenticationConverter jwtAuthenticationConverter() {
-    //     JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
-    //     converter.setJwtGrantedAuthoritiesConverter(jwt -> {
-    //         List<String> roles = jwt.getClaimAsStringList("roles");
-    //         if (roles == null) return List.of();
-    //         return roles.stream().map(role -> (GrantedAuthority) new SimpleGrantedAuthority("ROLE_" + role)).toList();
-    //     });
-    //     return converter;
-    // }
+    @Bean
+    JwtAuthenticationConverter jwtAuthenticationConverter() {
+        JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
+        converter.setJwtGrantedAuthoritiesConverter(jwt -> {
+            List<String> roles = jwt.getClaimAsStringList("roles");
+            if (roles == null)
+                return List.of();
+            return roles.stream().map(role -> (GrantedAuthority) new SimpleGrantedAuthority("ROLE_" + role)).toList();
+        });
+        return converter;
+    }
 
-    // @Bean
-    // CorsConfigurationSource corsConfigurationSource() {
-    //     CorsConfiguration configuration = new CorsConfiguration();
-    //     configuration.setAllowedOrigins(List.of("http://localhost:4200"));
-    //     configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-    //     configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
-    //     configuration.setExposedHeaders(List.of("Location"));
-    //     UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-    //     source.registerCorsConfiguration("/**", configuration);
-    //     return source;
-    // }
+    @Bean
+    CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration configuration = new CorsConfiguration();
+        configuration.setAllowedOrigins(List.of("http://localhost:4200"));
+        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH",
+                "DELETE", "OPTIONS"));
+        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+        configuration.setExposedHeaders(List.of("Location"));
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", configuration);
+        return source;
+    }
 
-    // private SecretKey secretKey(String secret) {
-    //     byte[] key = secret.getBytes(StandardCharsets.UTF_8);
-    //     if (key.length < 32) {
-    //         throw new IllegalStateException("MODEPSA_JWT_SECRET debe tener al menos 32 bytes.");
-    //     }
-    //     return new SecretKeySpec(key, "HmacSHA256");
-    // }
+    // La llave secreta
+    private SecretKey secretKey(String secret) {
+        byte[] key = secret.getBytes(StandardCharsets.UTF_8);
+        if (key.length < 32) {
+            throw new IllegalStateException("MODEPSA_JWT_SECRET debe tener al menos 32 bytes.");
+        }
+        return new SecretKeySpec(key, "HmacSHA256");
+    }
 }

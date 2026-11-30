@@ -15,6 +15,7 @@ import com.modepsa.modepsa_api.repository.ClienteRepository;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service 
+@Transactional 
 public class ClienteService {
     private final ClienteRepository clienteRepositorio;
 

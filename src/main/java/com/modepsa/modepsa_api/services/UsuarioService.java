@@ -117,6 +117,16 @@ public class UsuarioService {
         }
     }
 
+    @Transactional(readOnly = true)
+    public Usuario buscarUsuarioActivoPorCorreo(String correo) {
+        Usuario usuario = usuarioRepositorio.findByCorreoIgnoreCase(correo)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "El usuario no existe."));
+        if (usuario.getEstado() != Estado.ACTIVO) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "El usuario no existe.");
+        }
+        return usuario;
+    }
+
     private boolean parceHashBcrypt(String password) {
         return password != null && password.matches("^\\$2[aby]\\$\\d{2}\\$[./A-Za-z0-9]{53}$");
     }
