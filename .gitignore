@@ -39,3 +39,6 @@ data/
 
 ### VS Code ###
 .vscode/
+
+# Configuracion local con secretos (ver .env.example)
+.env
