@@ -48,9 +48,9 @@ public class Inventario {
     @Version
     private Long version;
 
-    // @OneToMany(mappedBy = "inventario", fetch = FetchType.LAZY)
-    // @JsonIgnore
-    // private List<MovimientoInventario> movimientos = new ArrayList<>();
+    @OneToMany(mappedBy = "inventario", fetch = FetchType.LAZY)
+    @JsonIgnore
+    private List<MovimientoInventario> movimientos = new ArrayList<>();
 
 
     public Long getId() { return id; }

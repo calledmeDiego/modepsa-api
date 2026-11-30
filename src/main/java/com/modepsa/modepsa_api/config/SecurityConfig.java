@@ -58,15 +58,6 @@ public class SecurityConfig {
                 .build();
     }
 
-    // @Bean
-    // SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-    // return http
-    // .csrf(AbstractHttpConfigurer::disable)
-    // .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
-    // .authorizeHttpRequests(authorize -> authorize
-    // .anyRequest().permitAll())
-    // .build();
-    // }
 
     @Bean
     PasswordEncoder passwordEncoder() {

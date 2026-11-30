@@ -42,9 +42,9 @@ public class Sucursal {
     private List<Usuario> usuarios = new ArrayList<>();
 
 
-    // @OneToMany(mappedBy = "sucursal", fetch = FetchType.LAZY)
-    // @JsonIgnore
-    // private List<Inventario> inventarios = new ArrayList<>();
+    @OneToMany(mappedBy = "sucursal", fetch = FetchType.LAZY)
+    @JsonIgnore
+    private List<Inventario> inventarios = new ArrayList<>();
 
     // @OneToMany(mappedBy = "sucursal", fetch = FetchType.LAZY)
     // @JsonIgnore

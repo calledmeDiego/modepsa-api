@@ -49,9 +49,9 @@ public class Articulo {
     @Column(nullable = false, length = 20)
     private Estado estado = Estado.ACTIVO;
 
-    // @OneToMany(mappedBy = "articulo", fetch = FetchType.LAZY)
-    // @JsonIgnore
-    // private List<Inventario> inventarios = new ArrayList<>();
+    @OneToMany(mappedBy = "articulo", fetch = FetchType.LAZY)
+    @JsonIgnore
+    private List<Inventario> inventarios = new ArrayList<>();
 
     // @OneToMany(mappedBy = "articulo", fetch = FetchType.LAZY)
     // @JsonIgnore

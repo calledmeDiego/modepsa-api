@@ -50,7 +50,7 @@ public class BootstrapAdmin implements CommandLineRunner {
 
         if (existente.isPresent()) {
             if (existente.get().getRol() == Rol.ADMINISTRADOR) {
-                return; // Ya se creó esta cuenta; evita duplicarla al reiniciar.
+                return; 
             }
             throw new IllegalStateException(
                     "El correo configurado ya pertenece a una cuenta que no es administradora.");
