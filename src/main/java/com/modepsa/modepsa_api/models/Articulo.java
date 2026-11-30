@@ -53,9 +53,9 @@ public class Articulo {
     @JsonIgnore
     private List<Inventario> inventarios = new ArrayList<>();
 
-    // @OneToMany(mappedBy = "articulo", fetch = FetchType.LAZY)
-    // @JsonIgnore
-    // private List<DetalleVenta> detallesVenta = new ArrayList<>();
+    @OneToMany(mappedBy = "articulo", fetch = FetchType.LAZY)
+    @JsonIgnore
+    private List<DetalleVenta> detallesVenta = new ArrayList<>();
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }

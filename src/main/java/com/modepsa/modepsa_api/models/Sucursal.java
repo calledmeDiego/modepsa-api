@@ -46,9 +46,9 @@ public class Sucursal {
     @JsonIgnore
     private List<Inventario> inventarios = new ArrayList<>();
 
-    // @OneToMany(mappedBy = "sucursal", fetch = FetchType.LAZY)
-    // @JsonIgnore
-    // private List<Venta> ventas = new ArrayList<>();
+    @OneToMany(mappedBy = "sucursal", fetch = FetchType.LAZY)
+    @JsonIgnore
+    private List<Venta> ventas = new ArrayList<>();
 
 
     public Long getId() { return id; }

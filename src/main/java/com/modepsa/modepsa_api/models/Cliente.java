@@ -1,6 +1,7 @@
 package com.modepsa.modepsa_api.models;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
@@ -53,9 +54,9 @@ public class Cliente {
     @Column(name = "estado", nullable = false, length = 20)
     private Estado estado;
 
-    // @OneToMany(mappedBy = "cliente", fetch = FetchType.LAZY)
-    // @JsonIgnore
-    // private List<Venta> ventas = new ArrayList<>();
+    @OneToMany(mappedBy = "cliente", fetch = FetchType.LAZY)
+    @JsonIgnore
+    private List<Venta> ventas = new ArrayList<>();
 
     public Cliente() {
         this.estado = Estado.ACTIVO;
