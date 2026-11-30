@@ -21,7 +21,7 @@ import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/transportes")
-// @PreAuthorize("hasRole('ALMACENERO')")
+@PreAuthorize("hasRole('ALMACENERO')")
 public class TransporteController {
     private final TransporteService transporteService;
 

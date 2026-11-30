@@ -4,6 +4,7 @@ import java.net.URI;
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -15,19 +16,19 @@ import org.springframework.web.bind.annotation.RequestBody;
 
 import com.modepsa.modepsa_api.dto.cliente.ClienteRequestDTO;
 import com.modepsa.modepsa_api.dto.cliente.ClienteResponseDTO;
-import com.modepsa.modepsa_api.dto.usuario.UsuarioRequestDTO;
-import com.modepsa.modepsa_api.models.Usuario;
 import com.modepsa.modepsa_api.services.ClienteService;
-import com.modepsa.modepsa_api.services.UsuarioService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 @RestController 
+@SecurityRequirement(name="bearerAuth")
 @RequestMapping("/api/clientes")
+@PreAuthorize("hasAnyRole('VENDEDOR','ADMINISTRADOR')")
 @Tag(name = "Clientes", description = "Operaciones de gestión de clientes")
 public class ClienteController {
     private final ClienteService clienteService;
