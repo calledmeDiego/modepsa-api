@@ -51,7 +51,7 @@ public class Usuario {
     }
 
     public Usuario(Long id, String nombres, String apellidos, Integer edad,
-            String correo, String celular, String dni, Estado estado, Rol rol, String password) {
+            String correo, String celular, String dni, Estado estado, Rol rol, String password, Sucursal sucursal) {
         this.id = id;
         this.nombres = nombres;
         this.apellidos = apellidos;
@@ -62,6 +62,7 @@ public class Usuario {
         this.estado = estado;
         this.rol = rol;
         this.password= password;
+        this.sucursal = sucursal;
     }
 
     public Long getId() {
