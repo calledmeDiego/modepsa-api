@@ -34,9 +34,9 @@ public class Transporte {
     @Column(nullable = false, length = 20)
     private Estado estado = Estado.ACTIVO;
 
-    // @OneToMany(mappedBy = "transporte", fetch = FetchType.LAZY)
-    // @JsonIgnore
-    // private List<Despacho> despachos = new ArrayList<>();
+    @OneToMany(mappedBy = "transporte", fetch = FetchType.LAZY)
+    @JsonIgnore
+    private List<Despacho> despachos = new ArrayList<>();
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
