@@ -83,9 +83,14 @@ public class ArticuloService {
     private void copiar(ArticuloRequestDTO request, TipoArticulo tipo, Articulo articulo) {
         articulo.setCodigo(request.codigo().trim());
         articulo.setNombre(request.nombre().trim());
-        articulo.setDescripcion(request.descripcion().trim());
+        articulo.setDescripcion(limpiar(request.descripcion()));
         articulo.setTipo(tipo);
         articulo.setUnidadMedida(request.unidadMedida().trim());
         articulo.setPrecioUnitario(tipo == TipoArticulo.PRODUCTO_TERMINADO ? request.precioUnitario() : null);
+    }
+
+    // La descripción es opcional: puede llegar vacía o nula y se guarda como null
+    private String limpiar(String valor) {
+        return valor == null || valor.isBlank() ? null : valor.trim();
     }
 }

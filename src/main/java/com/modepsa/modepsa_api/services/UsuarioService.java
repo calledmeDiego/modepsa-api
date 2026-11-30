@@ -47,11 +47,11 @@ public class UsuarioService {
 
         String correo = usuarioDatos.correo().trim();
         String dni = usuarioDatos.dni().trim();
-        String celular = usuarioDatos.celular().trim();
+        String celular = limpiar(usuarioDatos.celular());
         if (usuarioRepositorio.existsByDniIgnoreCase(dni) || usuarioRepositorio.existsByCorreoIgnoreCase(correo)
-                || usuarioRepositorio.existsByCelularIgnoreCase(celular)) {
+                || (celular != null && usuarioRepositorio.existsByCelularIgnoreCase(celular))) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "Ya existe un usuario con ese DNI, corr  eo o celular.");
+                    "Ya existe un usuario con ese DNI, correo o celular.");
         }
         validarContrasenaNueva(usuarioDatos.password());
 
@@ -70,7 +70,7 @@ public class UsuarioService {
         Usuario usuario = buscarUsuario(id);
         String correo = usuarioDatos.correo().trim();
         String dni = usuarioDatos.dni().trim();
-        String celular = usuarioDatos.celular();
+        String celular = limpiar(usuarioDatos.celular());
 
         if (usuarioRepositorio.existsByCorreoIgnoreCaseAndIdNot(correo, id)
                 || usuarioRepositorio.existsByDniIgnoreCaseAndIdNot(dni, id)
@@ -140,13 +140,18 @@ public class UsuarioService {
                         "La sucursal no existe o está inactiva."));
         user.setNombres(nombres.trim());
         user.setApellidos(apellidos.trim());
-        user.setCelular(celular.trim());
+        user.setCelular(limpiar(celular));
         user.setCorreo(correo.trim());
         user.setDni(dni.trim());
         user.setEdad(edad);
         user.setEstado(estado);
         user.setRol(rol);
         user.setSucursal(sucursal);
+    }
+
+    // El celular es opcional: puede llegar vacío o nulo y se guarda como null
+    private String limpiar(String valor) {
+        return valor == null || valor.isBlank() ? null : valor.trim();
     }
 
 }

@@ -25,7 +25,7 @@ public class ClienteService {
 
     @Transactional(readOnly = true)
     public List<ClienteResponseDTO> listarClientes() {
-        return clienteRepositorio.findAll()
+        return clienteRepositorio.findByEstado(Estado.ACTIVO)
                 .stream()
                 .map(ClienteResponseDTO::fromEntity)
                 .toList();
@@ -74,14 +74,19 @@ public class ClienteService {
     }
 
     private void copiarDatos(ClienteRequestDTO datos, Cliente user) {
-        user.setNombres(datos.nombres().trim());
-        user.setApellidos(datos.apellidos().trim());
-        user.setCelular(datos.celular().trim());
-        user.setCorreo(datos.correo().trim());
-        user.setDireccion(datos.direccion().trim());
+        user.setNombres(limpiar(datos.nombres()));
+        user.setApellidos(limpiar(datos.apellidos()));
+        user.setCelular(limpiar(datos.celular()));
+        user.setCorreo(limpiar(datos.correo()));
+        user.setDireccion(limpiar(datos.direccion()));
         user.setNumeroDocumento(datos.numeroDocumento().trim());
-        user.setRazonSocial(datos.razonSocial().trim());
+        user.setRazonSocial(limpiar(datos.razonSocial()));
         user.setTipoDocumento(datos.tipoDocumento());
         user.setEstado(datos.estado() != null ? datos.estado() : Estado.ACTIVO);
+    }
+
+    // Los campos opcionales pueden llegar vacíos o nulos: se guardan como null
+    private String limpiar(String valor) {
+        return valor == null || valor.isBlank() ? null : valor.trim();
     }
 }

@@ -29,7 +29,8 @@ import com.modepsa.modepsa_api.repository.InventarioRepository;
 import com.modepsa.modepsa_api.repository.MovimientoInventarioRepository;
 import com.modepsa.modepsa_api.repository.SucursalRepository;
 
-@Service 
+@Service
+@Transactional
 public class InventarioService {
     private final InventarioRepository inventarioRepository;
     private final MovimientoInventarioRepository movimientoRepository;

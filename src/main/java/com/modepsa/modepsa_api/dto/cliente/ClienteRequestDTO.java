@@ -15,9 +15,10 @@ public record ClienteRequestDTO(
 
                 @NotBlank(message = "El número de documento es obligatorio") @Size(min = 8, max = 20, message = "El número de documento debe tener entre 8 y 20 caracteres") @Pattern(regexp = "^[A-Za-z0-9-]+$", message = "El número de documento solo puede contener letras, números o guiones") String numeroDocumento,
 
-                @NotBlank(message = "Los nombres son obligatorios") @Size(max = 50, message = "Los nombres no pueden superar los 50 caracteres") String nombres,
+                // Obligatorios solo para DNI: lo valida isIdentidadClienteValida()
+                @Size(max = 50, message = "Los nombres no pueden superar los 50 caracteres") String nombres,
 
-                @NotBlank(message = "Los apellidos son obligatorios") @Size(max = 50, message = "Los apellidos no pueden superar los 50 caracteres") String apellidos,
+                @Size(max = 50, message = "Los apellidos no pueden superar los 50 caracteres") String apellidos,
 
                 @Size(max = 150, message = "La razón social no puede superar los 150 caracteres") String razonSocial,
 
@@ -28,7 +29,7 @@ public record ClienteRequestDTO(
                 @Size(max = 200, message = "La dirección no puede superar los 200 caracteres") String direccion,
 
                 Estado estado) {
-        @AssertTrue(message = "Para DNI el número de documento es 8 dígitos; para RUC es 11 dígitos")
+        @AssertTrue(message = "Para DNI se requieren 8 dígitos, nombres y apellidos; para RUC, 11 dígitos y razón social")
         public boolean isIdentidadClienteValida() {
                 if (tipoDocumento == null)
                         return true;
