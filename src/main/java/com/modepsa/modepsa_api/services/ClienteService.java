@@ -25,7 +25,7 @@ public class ClienteService {
 
     @Transactional(readOnly = true)
     public List<ClienteResponseDTO> listarClientes() {
-        return clienteRepositorio.findAll()
+        return clienteRepositorio.findByEstado(Estado.ACTIVO)
                 .stream()
                 .map(ClienteResponseDTO::fromEntity)
                 .toList();
