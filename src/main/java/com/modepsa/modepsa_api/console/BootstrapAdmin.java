@@ -2,6 +2,7 @@ package com.modepsa.modepsa_api.console;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,6 +16,7 @@ import com.modepsa.modepsa_api.repository.UsuarioRepository;
 import com.modepsa.modepsa_api.services.UsuarioService;
 
 @Component
+@Order(1)
 public class BootstrapAdmin implements CommandLineRunner {
     private final UsuarioRepository usuarioRepository;
     private final SucursalRepository sucursalRepository;

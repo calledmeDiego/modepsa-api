@@ -53,5 +53,6 @@ if ($Compilar -or -not (Test-Path $jar)) {
 }
 
 # 4. Iniciar
-Write-Host "Iniciando backend en http://localhost:8080 (Ctrl + C para detener)" -ForegroundColor Green
+$puerto = if ($env:PORT) { $env:PORT } else { '8080' }
+Write-Host "Iniciando backend en http://localhost:$puerto (Ctrl + C para detener)" -ForegroundColor Green
 java -jar $jar
