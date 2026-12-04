@@ -48,7 +48,7 @@ public class InventarioService {
     }
 
     @Transactional(readOnly = true)
-    public List<InventarioResponseDTO> listar(Long sucursalId, Long articuloId) {
+    public List<InventarioResponseDTO> listar(Long sucursalId, Long articuloId, TipoArticulo tipo, String q) {
         Usuario actual = usuarioActualService.obtener();
         if (actual.getRol().name().equals("ALMACENERO")) {
             if (actual.getSucursal() == null) {
@@ -59,24 +59,8 @@ public class InventarioService {
             }
             sucursalId = actual.getSucursal().getId();
         }
-        List<Inventario> registros;
-        if (sucursalId != null && articuloId != null) {
-            registros = inventarioRepository.findBySucursalIdAndArticuloId(sucursalId, articuloId).stream().toList();
-        } else if (sucursalId != null) {
-            registros = inventarioRepository.findBySucursalIdOrderByArticuloNombre(sucursalId);
-        } else if (articuloId != null) {
-            registros = inventarioRepository.findByArticuloIdOrderBySucursalNombre(articuloId);
-        } else {
-            registros = inventarioRepository.findAll();
-        }
-        if (esVendedor()) {
-            registros = registros.stream()
-                    .filter(inventario -> inventario.getArticulo().getTipo() == TipoArticulo.PRODUCTO_TERMINADO
-                            && inventario.getArticulo().getEstado() == Estado.ACTIVO
-                            && inventario.getSucursal().getEstado() == Estado.ACTIVO)
-                    .toList();
-        }
-        return registros.stream().map(InventarioResponseDTO::fromEntity).toList();
+        return inventarioRepository.buscarInventario(sucursalId, articuloId, tipo, q, esVendedor()).stream()
+                .map(InventarioResponseDTO::fromEntity).toList();
     }
 
     @Transactional(readOnly = true)

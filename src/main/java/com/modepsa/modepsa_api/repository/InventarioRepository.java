@@ -13,11 +13,10 @@ import com.modepsa.modepsa_api.models.Inventario;
 
 import jakarta.persistence.LockModeType;
 
-public interface InventarioRepository extends JpaRepository<Inventario, Long>{
-    
+public interface InventarioRepository extends JpaRepository<Inventario, Long>, InventarioBusqueda {
+
     Optional<Inventario> findBySucursalIdAndArticuloId(Long sucursalId, Long articuloId);
     List<Inventario> findBySucursalIdOrderByArticuloNombre(Long sucursalId);
-    List<Inventario> findByArticuloIdOrderBySucursalNombre(Long articuloId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select i from Inventario i where i.id = :id")

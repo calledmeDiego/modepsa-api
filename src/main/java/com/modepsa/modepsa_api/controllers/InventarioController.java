@@ -19,6 +19,7 @@ import com.modepsa.modepsa_api.dto.inventario.InventarioResponseDTO;
 import com.modepsa.modepsa_api.dto.inventario.MovimientoInventarioRequestDTO;
 import com.modepsa.modepsa_api.dto.inventario.MovimientoInventarioResponseDTO;
 import com.modepsa.modepsa_api.dto.inventario.StockMinimoRequestDTO;
+import com.modepsa.modepsa_api.models.enums.TipoArticulo;
 import com.modepsa.modepsa_api.services.InventarioService;
 
 import jakarta.validation.Valid;
@@ -36,8 +37,10 @@ public class InventarioController {
     @PreAuthorize("hasAnyRole('ADMINISTRADOR','ALMACENERO','VENDEDOR')")
     public ResponseEntity<List<InventarioResponseDTO>> listar(
             @RequestParam(required = false) Long sucursalId,
-            @RequestParam(required = false) Long articuloId) {
-        return ResponseEntity.ok(inventarioService.listar(sucursalId, articuloId));
+            @RequestParam(required = false) Long articuloId,
+            @RequestParam(required = false) TipoArticulo tipo,
+            @RequestParam(required = false) String q) {
+        return ResponseEntity.ok(inventarioService.listar(sucursalId, articuloId, tipo, q));
     }
 
     @GetMapping("/{id}")
